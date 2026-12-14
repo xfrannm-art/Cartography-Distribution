@@ -1,0 +1,69 @@
+name: Update README with release notes
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: latest-release-notes
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Replace the latest release notes
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import re
+
+          start_marker = "<!-- CARTOGRAPHY_RELEASE_NOTES_START -->"
+          end_marker = "<!-- CARTOGRAPHY_RELEASE_NOTES_END -->"
+          tag = os.environ.get("RELEASE_TAG", "").strip()
+          body = os.environ.get("RELEASE_BODY", "")
+          body = body.replace("\r\n", "\n").replace("\r", "\n").strip()
+          if re.fullmatch(r"v[0-9]+(?:\.[0-9]+)*", tag) is None:
+              raise SystemExit(f"Invalid release tag: {tag!r}")
+          if not body:
+              raise SystemExit("The published release has no notes to copy.")
+
+          readme_path = Path("README.md")
+          readme = readme_path.read_text(encoding="utf-8")
+          if readme.count(start_marker) != 1 or readme.count(end_marker) != 1:
+              raise SystemExit("README release-note markers are missing or duplicated.")
+          start = readme.index(start_marker) + len(start_marker)
+          end = readme.index(end_marker)
+          if end < start:
+              raise SystemExit("README release-note markers are out of order.")
+
+          latest_notes = f"\n### Cartography {tag}\n\n{body}\n"
+          readme_path.write_text(readme[:start] + latest_notes + readme[end:], encoding="utf-8")
+          PY
+
+      - name: Commit README changes
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README already contains these release notes."
+            exit 0
+          fi
+          git commit -m "docs: update README release notes"
+          git push origin "HEAD:${TARGET_BRANCH}"
