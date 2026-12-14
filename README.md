@@ -12,16 +12,13 @@ Cartography installer and binary distribution releases
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.1.4
+### Cartography v0.1.5
 
-**¡Ahora es más fácil descubrir mapas y empezar a disfrutar Cartography!**
+**¡Actualizar Cartography ahora es más simple y deja todo en orden!**
 
-**Comunidad, siempre a mano**
-Cartography abre directamente en Comunidad para que descubras mapas de otras personas desde el primer momento. Mis mapas sigue a un clic.
+**Acceso directo siempre al día**
+Al actualizar, Cartography reemplaza el acceso directo de la versión anterior por el nuevo en la misma carpeta. Si el acceso ya no está, crea uno nuevo en el Escritorio.
 
-**Un inicio sin rodeos**
-La primera vez, elige tu carpeta de Northstar y ya estarás listo para explorar.
-
-**Reportes con más contexto**
-Si algo no funciona como esperabas, puedes indicar cuál de tus mapas está involucrado. También pulimos la experiencia al explorar Comunidad y los textos de la app.
+**Sin archivos de versiones viejas**
+Cuando la nueva versión ya está lista y el acceso directo quedó actualizado, Cartography elimina el ejecutable anterior.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
