@@ -71,7 +71,13 @@ jobs:
           request = Request(
               os.environ["DISCORD_WEBHOOK_URL"],
               data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json"},
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": (
+                      "DiscordBot "
+                      "(https://github.com/xfrannm-art/Cartography-Distribution, 1.0)"
+                  ),
+              },
               method="POST",
           )
           try:
