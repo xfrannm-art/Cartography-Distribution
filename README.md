@@ -18,13 +18,17 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.1.5
+### Cartography v0.1.6
 
-**¡Actualizar Cartography ahora es más simple y deja todo en orden!**
+## Novedades de Cartography v0.1.6
 
-**Acceso directo siempre al día**
-Al actualizar, Cartography reemplaza el acceso directo de la versión anterior por el nuevo en la misma carpeta. Si el acceso ya no está, crea uno nuevo en el Escritorio.
-
-**Sin archivos de versiones viejas**
-Cuando la nueva versión ya está lista y el acceso directo quedó actualizado, Cartography elimina el ejecutable anterior.
+- **Defensa Fronteriza (beta):** disponible como modo opcional. Para jugar se necesita instalar `Cartography.Utils` por separado; Cartography y los mapas normales siguen funcionando si falta.
+- **Free For All:** corregido el spawn inicial que hacía aparecer juntos a todos los pilotos.
+- **Spawns automáticos:** corregida su creación para generar múltiples puntos de aparición.
+- **Cristales:** mejorado su procesamiento y la forma en que reflejan la iluminación.
+- **Lava:** el daño continúa durante unos segundos después de alejarse, como en Minecraft.
+- **Bloques nuevos:** slime, telarañas, hielo y sus subvariantes.
+- **F3:** la copia de coordenadas está temporalmente deshabilitada por un error; estamos trabajando en resolverlo.
+- **Obituarios:** las muertes por lava aparecen como «Lava» y las muertes en cuerpos de agua como «Ahogado».
+- **Distribución modular:** Cartography ya no incluye el complemento `Cartography.Utils`; el resto de la aplicación permanece disponible sin él.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
