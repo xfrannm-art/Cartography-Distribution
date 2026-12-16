@@ -1,0 +1,56 @@
+name: Announce releases on Discord
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release notes to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from urllib.request import Request, urlopen
+
+          name = os.environ.get("RELEASE_NAME", "").strip()
+          tag = os.environ["RELEASE_TAG"]
+          notes = os.environ.get("RELEASE_NOTES", "").replace("\r\n", "\n").strip()
+          notes = "\n".join(
+              f"**{line[4:].strip()}**" if line.startswith("### ") else line
+              for line in notes.splitlines()
+          ) or "Sin notas de versión."
+          if len(notes) > 3900:
+              raise SystemExit("Release notes exceed Discord's embed limit.")
+
+          payload = {
+              "allowed_mentions": {"parse": []},
+              "embeds": [{
+                  "title": (name or tag)[:256],
+                  "url": os.environ["RELEASE_URL"],
+                  "description": notes,
+                  "color": 0xE56B2F,
+                  "footer": {"text": tag},
+              }],
+          }
+          request = Request(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urlopen(request, timeout=20):
+              pass
+          PY
