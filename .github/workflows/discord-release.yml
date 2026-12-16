@@ -53,7 +53,10 @@ jobs:
               raise SystemExit("Release notes exceed Discord's embed limit.")
 
           payload = {
-              "allowed_mentions": {"parse": []},
+              "allowed_mentions": {
+                  "parse": [],
+                  "roles": ["1567309703644450916"],
+              },
               "embeds": [{
                   "title": (name or tag)[:256],
                   "description": notes,
