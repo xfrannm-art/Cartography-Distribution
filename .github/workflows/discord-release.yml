@@ -5,6 +5,10 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: Release tag to announce
+        required: true
+        type: string
       release_notes:
         description: Release notes to send
         required: true
@@ -21,26 +25,36 @@ jobs:
       - name: Post release notes to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.release_tag }}
           RELEASE_NOTES: ${{ github.event.release.body || github.event.inputs.release_notes }}
         run: |
           python - <<'PY'
           import json
           import os
+          import re
           from urllib.error import HTTPError
           from urllib.request import Request, urlopen
 
+          tag = os.environ.get("RELEASE_TAG", "").strip()
+          if not tag:
+              raise SystemExit("Release tag is required.")
           notes = os.environ.get("RELEASE_NOTES", "")
           notes = notes.replace("\r\n", "\n").strip()
           notes = notes or "Sin notas de versión."
+          role_id = "1567309703644450916"
+          role_mention = f"<@&{role_id}>"
+          is_major_release = re.fullmatch(r"v\d+\.\d+(?:\.0)?", tag) is not None
+          allowed_mentions = {"parse": []}
+          if is_major_release:
+              allowed_mentions["roles"] = [role_id]
+          else:
+              notes = notes.replace(role_mention, "").strip()
           if len(notes) > 2000:
               raise SystemExit("Release notes exceed Discord's message limit.")
 
           payload = {
               "content": notes,
-              "allowed_mentions": {
-                  "parse": [],
-                  "roles": ["1567309703644450916"],
-              },
+              "allowed_mentions": allowed_mentions,
           }
           request = Request(
               os.environ["DISCORD_WEBHOOK_URL"],
