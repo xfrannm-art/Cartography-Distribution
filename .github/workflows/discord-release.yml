@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   announce:
-    if: github.event.release.prerelease == false
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
     runs-on: ubuntu-latest
     steps:
       - name: Post release notes to Discord
