@@ -1,0 +1,33 @@
+{
+  "name": "template/cutout_prepass_wld",
+  "width": 1024,
+  "height": 1024,
+  "depth": 0,
+  "glueFlags": "0x10200090",
+  "glueFlags2": "0x0",
+  "blendStates": [
+    "0xF0138004",
+    "0xF0138004",
+    "0xF0138004",
+    "0x138004",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+  ],
+  "blendStateMask": "0x4",
+  "depthStencilFlags": "0x17",
+  "rasterizerFlags": "0x6",
+  "uberBufferFlags": "0x1",
+  "features": "0x6D75E0D5",
+  "samplers": "0x1D",
+  "surfaceProp": "default",
+  "surfaceProp2": "",
+  "shaderType": "wld",
+  "shaderSet": "0xB652A023F2E776EE",
+  "$textures": {},
+  "$depthShadowMaterial": "0x0",
+  "$depthPrepassMaterial": "0x0",
+  "$depthVSMMaterial": "0x0",
+  "$colpassMaterial": "0x0"
+}
