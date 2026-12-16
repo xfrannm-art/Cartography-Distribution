@@ -129,11 +129,7 @@ from app_updates import (
     run_update_helper,
 )
 from app_release_notes import show_patch_notes_if_needed
-from cartography_utils import (
-    CARTOGRAPHY_UTILS_NAME,
-    cartography_utils_mod_enabled,
-    ensure_cartography_utils_mod,
-)
+from cartography_utils import CARTOGRAPHY_UTILS_NAME
 from settings_updater import (
     MAP_CACHE_NAME,
     map_battery_capacity,
@@ -884,16 +880,6 @@ def bundled_recast_executable():
     return runtime_directory(application_directory()) / "RecastDemo.exe"
 
 
-def ensure_cartography_utils_enabled(mods_dir):
-    if not mods_dir:
-        raise ValueError("Choose a valid Northstar mods folder first.")
-    ensure_cartography_utils_mod(mods_dir)
-    if not cartography_utils_mod_enabled(mods_dir):
-        raise ValueError(
-            "Cartography.Utils could not be enabled in enabledmods.json."
-        )
-
-
 def map_action_icon(action):
     if action == "edit":
         icon_path = application_asset_path(Path("assets") / "pencil.png")
@@ -1438,8 +1424,9 @@ class FirstRunModsFolderDialog(QDialog):
         self.instruction_label.setWordWrap(True)
         layout.addWidget(self.instruction_label)
         self.frontier_defense_label = QLabel(
-            "Al guardar esta carpeta, Cartography instalará Cartography.Utils "
-            "con el soporte de Defensa Fronteriza."
+            "Cartography.Utils es un complemento opcional que se instala por "
+            "separado para jugar Defensa Fronteriza. Cartography seguirá "
+            "funcionando sin ese mod."
         )
         self.frontier_defense_label.setWordWrap(True)
         self.frontier_defense_label.setObjectName(
@@ -2131,8 +2118,8 @@ class ModeSelector(QWidget):
         tooltip = "Northstar console alias: " + ", ".join(aliases)
         if set(aliases) & FD_MODE_ALIASES:
             tooltip += (
-                f"\nRequires {CARTOGRAPHY_UTILS_NAME} and generated "
-                "Recast navigation."
+                f"\nFrontier Defense gameplay requires the optional "
+                f"{CARTOGRAPHY_UTILS_NAME} mod and generated Recast navigation."
             )
         if selected_aliases and len(selected_aliases) < len(aliases):
             tooltip += (
@@ -2274,13 +2261,6 @@ class MainWindow(QMainWindow):
                 else default_mods_dir()
             )
             settings_error = ""
-            if has_valid_mods_dir:
-                try:
-                    ensure_cartography_utils_mod(self.mods_dir)
-                except (OSError, ValueError) as error:
-                    settings_error = (
-                        f"Could not install Cartography.Utils: {error}"
-                    )
         except (OSError, ValueError, TypeError) as error:
             self.settings = {}
             self.mods_dir = default_mods_dir()
@@ -4967,7 +4947,10 @@ class MainWindow(QMainWindow):
             checkbox = self.settings_modes.checkboxes[alias]
             tooltip = f"Northstar console alias: {alias}"
             if alias in FD_MODE_ALIASES:
-                tooltip += f"\nRequires the {CARTOGRAPHY_UTILS_NAME} runtime mod."
+                tooltip += (
+                    f"\nFrontier Defense gameplay requires the optional "
+                    f"{CARTOGRAPHY_UTILS_NAME} mod."
+                )
             checkbox.setToolTip(tooltip)
         self.on_settings_modes_changed()
         self.original_settings_snapshot = self.settings_snapshot()
@@ -5351,16 +5334,6 @@ class MainWindow(QMainWindow):
                 self, "Select a Game Mode", "Select at least one game mode."
             )
             return
-        if set(modes) & FD_MODE_ALIASES:
-            try:
-                ensure_cartography_utils_enabled(self.mods_dir)
-            except (OSError, ValueError) as error:
-                QMessageBox.critical(
-                    self,
-                    "Could Not Enable Cartography.Utils",
-                    str(error),
-                )
-                return
         if set(modes) & AI_NAV_MODES and not ai_navmeshes_ready(
             self.current_entry
         ):
@@ -5509,16 +5482,6 @@ class MainWindow(QMainWindow):
                 self, "Select a Game Mode", "Select at least one game mode."
             )
             return
-        if set(modes) & FD_MODE_ALIASES:
-            try:
-                ensure_cartography_utils_enabled(self.mods_dir)
-            except (OSError, ValueError) as error:
-                QMessageBox.critical(
-                    self,
-                    "Could Not Enable Cartography.Utils",
-                    str(error),
-                )
-                return
         if set(modes) & AI_NAV_MODES:
             if not Path(self.recast_executable).is_file():
                 QMessageBox.warning(
@@ -6362,7 +6325,6 @@ class MainWindow(QMainWindow):
                 "La carpeta elegida debe ser Titanfall2\\R2Northstar\\mods."
             )
         path = path.resolve()
-        ensure_cartography_utils_mod(path)
         updated_settings = {
             **self.settings,
             "mods_dir": str(path),
@@ -6402,7 +6364,6 @@ class MainWindow(QMainWindow):
                 )
                 return
         try:
-            ensure_cartography_utils_mod(path)
             updated_settings = {
                 **self.settings,
                 "mods_dir": str(path),
@@ -8044,18 +8005,6 @@ class CreateMapDialog(QDialog):
                 self, "Select a Game Mode", "Select at least one game mode."
             )
             return
-        if set(modes) & FD_MODE_ALIASES:
-            try:
-                ensure_cartography_utils_enabled(
-                    self.main_window.mods_dir
-                )
-            except (OSError, ValueError) as error:
-                QMessageBox.critical(
-                    self,
-                    "Could Not Enable Cartography.Utils",
-                    str(error),
-                )
-                return
         if set(modes) & AI_NAV_MODES:
             recast_executable = getattr(
                 self.main_window,

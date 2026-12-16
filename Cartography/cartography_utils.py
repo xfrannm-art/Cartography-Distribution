@@ -133,7 +133,7 @@ def _enable_new_version(enabled_mods_path):
         _write_json_atomic(enabled_mods_path, enabled_mods)
 
 
-def cartography_utils_mod_enabled(mods_dir):
+def cartography_utils_mod_installed(mods_dir):
     mods_path = Path(mods_dir).expanduser()
     if not mods_path.is_dir():
         return False
@@ -153,6 +153,13 @@ def cartography_utils_mod_enabled(mods_dir):
         or metadata.get("Name") != CARTOGRAPHY_UTILS_NAME
     ):
         return False
+    return True
+
+
+def cartography_utils_mod_enabled(mods_dir):
+    if not cartography_utils_mod_installed(mods_dir):
+        return False
+    mods_path = Path(mods_dir).expanduser().resolve(strict=True)
     enabled_mods = _read_enabled_mods(
         mods_path.parent / "enabledmods.json"
     )
@@ -166,11 +173,40 @@ def cartography_utils_mod_enabled(mods_dir):
     return versions.get(CARTOGRAPHY_UTILS_VERSION) is True
 
 
+def enable_cartography_utils_mod(mods_dir):
+    if not cartography_utils_mod_installed(mods_dir):
+        return False
+    mods_path = Path(mods_dir).expanduser().resolve(strict=True)
+    _enable_new_version(mods_path.parent / "enabledmods.json")
+    return cartography_utils_mod_enabled(mods_path)
+
+
 def _map_script_registration(map_name):
     return {
         "Path": f"mp/levels/{map_name}_fd.nut",
         "RunOn": f"SERVER && MP && MAP_{map_name}",
     }
+
+
+def _map_script_path(mod_path, map_name, create_parent=False):
+    directory = mod_path
+    for part in ("mod", "scripts", "vscripts", "mp", "levels"):
+        directory = directory / part
+        if directory.is_symlink():
+            raise ValueError(
+                f"Refusing to use a symlink in the Cartography.Utils path: "
+                f"{directory}"
+            )
+        if directory.exists() and not directory.is_dir():
+            raise ValueError(
+                f"The Cartography.Utils script path is not a folder: "
+                f"{directory}"
+            )
+        if create_parent:
+            directory.mkdir(exist_ok=True)
+        elif not directory.exists():
+            return None
+    return directory / f"{map_name}_fd.nut"
 
 
 def _read_mod_metadata(mod_path):
@@ -586,18 +622,23 @@ def write_cartography_utils_map_script(mods_dir, map_name, script):
         r"mp_[a-z0-9_]+", map_name
     ):
         raise ValueError("Invalid map identifier for Cartography.Utils support.")
+    if script is not None and (
+        not isinstance(script, str)
+        or not script.startswith(CARTOGRAPHY_FD_SCRIPT_MARKER)
+    ):
+        raise ValueError(
+            "The generated Cartography.Utils FD script is incomplete."
+        )
 
     mods_path = Path(mods_dir).expanduser().resolve(strict=True)
+    if not cartography_utils_mod_installed(mods_path):
+        return None
+    if not enable_cartography_utils_mod(mods_path):
+        return None
+    support_mod_path = mods_path / CARTOGRAPHY_UTILS_DIRECTORY
+
     if script is None:
-        support_mod_path = mods_path / CARTOGRAPHY_UTILS_DIRECTORY
-        legacy_mod_path = mods_path / _LEGACY_FD_DIRECTORY
-        if not support_mod_path.exists() and not legacy_mod_path.exists():
-            return None
-        support_mod_path = ensure_cartography_utils_mod(mods_path)
-        destination = (
-            support_mod_path / "mod" / "scripts" / "vscripts" / "mp"
-            / "levels" / f"{map_name}_fd.nut"
-        )
+        destination = _map_script_path(support_mod_path, map_name)
         metadata = _read_mod_metadata(support_mod_path)
         scripts = metadata["Scripts"]
         registration_path = _map_script_registration(map_name)["Path"]
@@ -608,7 +649,7 @@ def write_cartography_utils_map_script(mods_dir, map_name, script):
                 and item.get("Path") == registration_path
             )
         ]
-        if destination.exists():
+        if destination is not None and destination.exists():
             if destination.is_symlink() or not destination.is_file():
                 raise ValueError(
                     f"Refusing to remove a non-file Frontier Defense script: "
@@ -622,19 +663,14 @@ def write_cartography_utils_map_script(mods_dir, map_name, script):
                 )
         if metadata["Scripts"] != scripts:
             _write_mod_metadata(support_mod_path, metadata)
-        if destination.exists():
+        if destination is not None and destination.exists():
             destination.unlink()
         return None
 
-    if not isinstance(script, str) or not script.startswith(
-        CARTOGRAPHY_FD_SCRIPT_MARKER
-    ):
-        raise ValueError("The generated Cartography.Utils FD script is incomplete.")
-
-    mod_path = ensure_cartography_utils_mod(mods_path)
-    destination = (
-        mod_path / "mod" / "scripts" / "vscripts" / "mp" / "levels"
-        / f"{map_name}_fd.nut"
+    destination = _map_script_path(
+        support_mod_path,
+        map_name,
+        create_parent=True,
     )
     if destination.exists():
         if destination.is_symlink() or not destination.is_file():
@@ -659,7 +695,7 @@ def write_cartography_utils_map_script(mods_dir, map_name, script):
         if temporary_path.exists():
             temporary_path.unlink()
 
-    metadata = _read_mod_metadata(mod_path)
+    metadata = _read_mod_metadata(support_mod_path)
     registration = _map_script_registration(map_name)
     metadata["Scripts"] = [
         item for item in metadata["Scripts"]
@@ -669,5 +705,5 @@ def write_cartography_utils_map_script(mods_dir, map_name, script):
         )
     ]
     metadata["Scripts"].append(registration)
-    _write_mod_metadata(mod_path, metadata)
+    _write_mod_metadata(support_mod_path, metadata)
     return destination

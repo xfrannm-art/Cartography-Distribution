@@ -25,19 +25,6 @@ and a public distribution repository are required to verify and install
 releases. If GitHub cannot be reached, Cartography records the check failure
 and continues startup.
 
-## Source repository contents
-
-This folder contains the application and converter source, build scripts,
-material templates, and the bug-report Worker. Test suites and generated
-executables are intentionally not included.
-
-The public source tree intentionally omits
-`assets/northstar_fd_runtime.zip`. That archive contains Titanfall 2 and
-Northstar game data and scripts for which this repository does not have
-redistribution authorization. Do not add it to this repository. A local
-distribution build requires all licensed runtime dependencies and assets to
-be supplied separately.
-
 ## Run from source
 
 From this directory, run:
@@ -48,16 +35,16 @@ python app.py
 
 The distribution archive keeps the app and README at its root, with conversion
 tools, the private Python runtime, RePak, Remap, Recast, and the RPAK decoder
-under `runtime/`; images, material templates, and bundled support-mod data are
-under `resources/`. Test suites, caches, and Minecraft client/server JARs are
-not included. Minecraft JARs are downloaded from Mojang when needed.
+under `runtime/`; images and material templates are under `resources/`.
+Test suites, caches, Minecraft client/server JARs, and the optional
+`Cartography.Utils` Frontier Defense mod are not included. Minecraft JARs are
+downloaded from Mojang when needed.
 Titanfall 2 with Northstar installed is still required; map artwork reads the
 Coliseum loading-screen pak from that game installation. Java is needed only
 when upgrading legacy Minecraft worlds. On the first launch, Cartography asks
 the user to select the `Titanfall2\R2Northstar\mods` folder in a required
-dialog, then opens the Community section. Cartography automatically installs
-and enables the shared `Cartography.Utils` Northstar mod; no manual mod setup
-is needed. This is the only required user-configured path; there is no
+dialog, then opens the Community section. This is the only required
+user-configured path; there is no
 hardcoded Titanfall installation location. Texture packs are optional, and
 Java must be on `PATH` only for legacy-world upgrades. Keep the distribution
 folder together because the converter tools and `RecastDemo.exe` are resolved
@@ -67,17 +54,17 @@ highlights its improvements.
 ## Build Cartography
 
 ```powershell
-.\build_cartography.ps1 -Version 0.1.12
+.\build_cartography.ps1 -Version 0.1.6
 ```
 
 Build the complete runtime archive and the Windows setup executable with:
 
 ```powershell
-.\build_cartography_setup.ps1 -Version 0.1.12
+.\build_cartography_setup.ps1 -Version 0.1.6
 ```
 
 Pass the release version explicitly; use the version supplied for that release
-(for example, `0.1.12`). The build creates `Cartography v<version>.exe` beside
+(for example, `0.1.6`). The build creates `Cartography v<version>.exe` beside
 `RecastDemo.exe`, its SDL2 runtime and font, the portable Python runtime, and
 the converter's required tools and data. It copies the executable to the
 Desktop as a shortcut to the executable in this distribution folder, keeping
@@ -420,16 +407,14 @@ The map settings page can regenerate CTF and Live Fire flag locations, Amped
 Hardpoint locations, battery pickups and Bounty Hunt deposit banks
 independently, without rebuilding map geometry, unless their corresponding
 manual locations have been confirmed.
-Frontier Defense is available in five difficulties when `Cartography.Utils` is
-enabled. Cartography installs the Frontier Defense runtime in
-`Cartography.Utils`, removes the obsolete standalone runtime and
-coordinate-clipboard mods, and registers each generated
-`mp/levels/<map>_fd.nut` script for its server map. F3 coordinate clipboard
-support is currently disabled because `NSCopyToClipboard` is unavailable in
-the Northstar script runtime. The utility mod loads before the map mod so the
-map's Frontier Defense initialization function is available. Existing
-installations are updated on app startup and when the Northstar mods folder is
-selected or saved in Configuration.
+Frontier Defense is available in five difficulties when the separate optional
+`Cartography.Utils` mod and generated Recast navigation are installed. The app
+does not bundle or install that mod; if it is absent, Cartography remains
+usable and maps can still be prepared, but Frontier Defense gameplay will not
+work until the mod is installed separately. When present, Cartography
+registers each generated `mp/levels/<map>_fd.nut` script in that mod. F3
+coordinate clipboard support is currently disabled because
+`NSCopyToClipboard` is unavailable in the Northstar script runtime.
 Each saved seed generates four or five progressively larger waves
 of 40–120 enemies. Wave 1 uses only Grunts and Spectres and has at most one
 Titan; later waves have a strictly increasing Titan share, with 40–60% Titans

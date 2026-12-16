@@ -34,6 +34,7 @@ def _ignore_runtime_files(_directory, names):
             ".pytest_cache",
             ".mypy_cache",
             ".ruff_cache",
+            "northstar_fd_runtime.zip",
         }:
             ignored.append(name)
         elif path.is_dir() and lowered in {"test", "tests", "testing"}:
@@ -93,7 +94,6 @@ def create_distribution_archive(project_dir, output_path, version):
 
         for required in (
             "resources/Cartography.ico",
-            "resources/assets/northstar_fd_runtime.zip",
             "resources/material-templates/opaque_wld.json",
             "resources/material-templates/translucent_wld.json",
             "runtime/DroidSans.ttf",

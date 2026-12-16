@@ -21,8 +21,8 @@ PATCH_NOTES_INTRO = (
 PATCH_NOTE_SECTIONS = (
     (
         "Beta de Defensa Fronteriza",
-        "La beta de Defensa Fronteriza ya está disponible para los mapas "
-        "compatibles.",
+        "La beta está disponible como complemento opcional. Para jugar "
+        "Defensa Fronteriza, instala Cartography.Utils por separado.",
     ),
     (
         "Spawns de Free-for-All",
@@ -60,9 +60,10 @@ PATCH_NOTE_SECTIONS = (
         "de agua como «Ahogado».",
     ),
     (
-        "Limpieza y organización",
-        "Reorganizamos los archivos de distribución y unificamos los mods "
-        "compartidos en Cartography.Utils.",
+        "Distribución modular",
+        "La app ya no incluye el complemento Cartography.Utils. El resto de "
+        "Cartography funciona con normalidad; Defensa Fronteriza requiere "
+        "instalar el mod por separado.",
     ),
 )
 LAST_SEEN_VERSION_SETTING = "last_seen_patch_notes_version"

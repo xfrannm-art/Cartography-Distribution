@@ -35,7 +35,6 @@ a = Analysis(
         (str(app_dir / "assets" / "default_thumbnail.png"), "assets"),
         (str(app_dir / "assets" / "checkbox-check.png"), "assets"),
         (str(app_dir / "assets" / "startup-splash.png"), "assets"),
-        (str(app_dir / "assets" / "northstar_fd_runtime.zip"), "assets"),
         (
             str(app_dir / "assets" / "lava_fire" / "fire-red-64.png"),
             "assets/lava_fire",

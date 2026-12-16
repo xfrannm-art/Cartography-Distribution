@@ -54,7 +54,6 @@ APP_EXECUTABLE = re.compile(
 )
 REQUIRED_FILES = (
     "resources/Cartography.ico",
-    "resources/assets/northstar_fd_runtime.zip",
     "resources/material-templates/opaque_wld.json",
     "resources/material-templates/translucent_wld.json",
     "runtime/DroidSans.ttf",

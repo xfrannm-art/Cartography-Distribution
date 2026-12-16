@@ -26,7 +26,10 @@ from analysis import (
     normalize_selection_bounds,
     uses_release_specific_assets,
 )
-from cartography_utils import cartography_utils_mod_enabled
+from cartography_utils import (
+    cartography_utils_mod_installed,
+    enable_cartography_utils_mod,
+)
 from diagnostics import append_diagnostic_exception, append_diagnostic_log
 from environment_presets import minecraft_time_from_ticks
 from core import (
@@ -1028,11 +1031,8 @@ class ConversionWorker(QThread):
                     f"{self.recast_executable}"
                 )
         if set(self.modes) & FD_MODE_ALIASES:
-            if not cartography_utils_mod_enabled(self.runtime_mods_dir):
-                raise ValueError(
-                    "The Cartography.Utils support mod is disabled in the "
-                    "configured Northstar mods folder."
-                )
+            if cartography_utils_mod_installed(self.runtime_mods_dir):
+                enable_cartography_utils_mod(self.runtime_mods_dir)
         if not (self.world_path / "level.dat").is_file():
             raise ValueError("The selected source folder does not contain level.dat.")
         if not self.mods_dir.is_dir():

@@ -13,8 +13,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from cartography_utils import (
-    cartography_utils_mod_enabled,
-    ensure_cartography_utils_mod,
+    cartography_utils_mod_installed,
+    enable_cartography_utils_mod,
     has_cartography_utils_map_script,
     write_cartography_utils_map_script,
 )
@@ -476,6 +476,11 @@ def write_frontier_defense_map_script(
     )
     script = script_path.read_text(encoding="utf-8")
     frontier_defense_enabled = bool(set(modes) & FD_MODE_ALIASES)
+    runtime_mods_path = Path(runtime_mods_dir or mod_path.parent)
+    support_mod_available = (
+        cartography_utils_mod_installed(runtime_mods_path)
+        and enable_cartography_utils_mod(runtime_mods_path)
+    )
     warning = None
     wave_plan = None
     if frontier_defense_enabled:
@@ -484,13 +489,25 @@ def write_frontier_defense_map_script(
         )
         wave_plan = frontier_defense_wave_plan(seed)
         warning = plan["warning"]
-        generated_support = frontier_defense_map_script(
-            cache,
-            seed,
-            plan=plan,
-            manual_locations=manual_locations,
-            wave_plan=wave_plan,
-        )
+        if support_mod_available:
+            generated_support = frontier_defense_map_script(
+                cache,
+                seed,
+                plan=plan,
+                manual_locations=manual_locations,
+                wave_plan=wave_plan,
+            )
+        else:
+            generated_support = None
+            optional_mod_warning = (
+                "Cartography.Utils is not installed. Frontier Defense "
+                "gameplay will be unavailable until the optional mod is "
+                "installed."
+            )
+            warning = (
+                f"{warning} {optional_mod_warning}"
+                if warning else optional_mod_warning
+            )
     else:
         generated_support = None
 
@@ -533,30 +550,20 @@ def write_frontier_defense_map_script(
         encoding="utf-8",
     )
     if frontier_defense_enabled:
-        support_mod_path = ensure_cartography_utils_mod(
-            runtime_mods_dir or mod_path.parent
-        )
-        if not cartography_utils_mod_enabled(
-            runtime_mods_dir or mod_path.parent
-        ):
-            raise ValueError(
-                "The Cartography.Utils support mod is disabled in the "
-                "configured Northstar mods folder."
+        if support_mod_available:
+            write_cartography_utils_map_script(
+                runtime_mods_path,
+                map_name,
+                generated_support,
             )
-        write_cartography_utils_map_script(
-            support_mod_path.parent,
-            map_name,
-            generated_support,
-        )
         write_frontier_defense_localization(
             mod_path, map_name, wave_plan["wave_names"]
         )
     else:
-        write_cartography_utils_map_script(
-            runtime_mods_dir or mod_path.parent,
-            map_name,
-            None,
-        )
+        if support_mod_available:
+            write_cartography_utils_map_script(
+                runtime_mods_path, map_name, None
+            )
     return warning
 
 
@@ -932,12 +939,8 @@ def apply_map_settings(
             + ". Use Rebuild from Minecraft once to add them."
         )
     if requested_modes & FD_MODE_ALIASES:
-        ensure_cartography_utils_mod(runtime_mods_dir)
-        if not cartography_utils_mod_enabled(runtime_mods_dir):
-            raise ValueError(
-                "The Cartography.Utils support mod is disabled in the "
-                "configured Northstar mods folder."
-            )
+        if cartography_utils_mod_installed(runtime_mods_dir):
+            enable_cartography_utils_mod(runtime_mods_dir)
     if requested_modes & AI_NAV_MODES:
         if not navmesh_generated:
             raise ValueError(
