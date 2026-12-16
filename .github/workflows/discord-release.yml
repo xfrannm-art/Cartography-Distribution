@@ -3,6 +3,7 @@ name: Announce releases on Discord
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,6 +20,8 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
           RELEASE_NOTES: ${{ github.event.release.body }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
           import json
@@ -26,8 +29,33 @@ jobs:
           from urllib.request import Request, urlopen
 
           name = os.environ.get("RELEASE_NAME", "").strip()
-          tag = os.environ["RELEASE_TAG"]
-          notes = os.environ.get("RELEASE_NOTES", "").replace("\r\n", "\n").strip()
+          tag = os.environ.get("RELEASE_TAG", "").strip()
+          release_url = os.environ.get("RELEASE_URL", "").strip()
+          notes = os.environ.get("RELEASE_NOTES", "")
+          if not tag or not release_url:
+              api_url = (
+                  "https://api.github.com/repos/"
+                  f"{os.environ['GITHUB_REPOSITORY']}/releases/latest"
+              )
+              api_request = Request(
+                  api_url,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                      "User-Agent": "Cartography-Discord-Release-Announcer",
+                  },
+              )
+              with urlopen(api_request, timeout=20) as response:
+                  release = json.load(response)
+              if not isinstance(release, dict):
+                  raise SystemExit("GitHub returned invalid release data.")
+              name = release.get("name") or ""
+              tag = (release.get("tag_name") or "").strip()
+              release_url = (release.get("html_url") or "").strip()
+              notes = release.get("body") or ""
+          if not tag or not release_url:
+              raise SystemExit("The latest release is missing its tag or URL.")
+          notes = notes.replace("\r\n", "\n").strip()
           notes = "\n".join(
               f"**{line[4:].strip()}**" if line.startswith("### ") else line
               for line in notes.splitlines()
@@ -39,7 +67,7 @@ jobs:
               "allowed_mentions": {"parse": []},
               "embeds": [{
                   "title": (name or tag)[:256],
-                  "url": os.environ["RELEASE_URL"],
+                  "url": release_url,
                   "description": notes,
                   "color": 0xE56B2F,
                   "footer": {"text": tag},
