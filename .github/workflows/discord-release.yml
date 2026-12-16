@@ -41,6 +41,7 @@ jobs:
           python - <<'PY'
           import json
           import os
+          from urllib.error import HTTPError
           from urllib.request import Request, urlopen
 
           name = os.environ.get("RELEASE_NAME", "").strip()
@@ -73,6 +74,13 @@ jobs:
               headers={"Content-Type": "application/json"},
               method="POST",
           )
-          with urlopen(request, timeout=20):
-              pass
+          try:
+              with urlopen(request, timeout=20):
+                  pass
+          except HTTPError as error:
+              detail = error.read().decode("utf-8", "replace").strip()
+              raise SystemExit(
+                  f"Discord webhook returned HTTP {error.code}: "
+                  f"{detail[:500]}"
+              ) from error
           PY
