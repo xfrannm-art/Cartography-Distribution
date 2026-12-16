@@ -20,15 +20,54 @@ executables, and non-redistributable game data are not included.
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
 ### Cartography v0.1.6
 
-## Novedades de Cartography v0.1.6
+## ¡Tus mundos de Minecraft llegan más lejos!
 
-- **Defensa Fronteriza (beta):** disponible como modo opcional. Para jugar se necesita instalar `Cartography.Utils` por separado; Cartography y los mapas normales siguen funcionando si falta.
-- **Free For All:** corregido el spawn inicial que hacía aparecer juntos a todos los pilotos.
-- **Spawns automáticos:** corregida su creación para generar múltiples puntos de aparición.
-- **Cristales:** mejorado su procesamiento y la forma en que reflejan la iluminación.
-- **Lava:** el daño continúa durante unos segundos después de alejarse, como en Minecraft.
-- **Bloques nuevos:** slime, telarañas, hielo y sus subvariantes.
-- **F3:** la copia de coordenadas está temporalmente deshabilitada por un error; estamos trabajando en resolverlo.
-- **Obituarios:** las muertes por lava aparecen como «Lava» y las muertes en cuerpos de agua como «Ahogado».
-- **Distribución modular:** Cartography ya no incluye el complemento `Cartography.Utils`; el resto de la aplicación permanece disponible sin él.
+La versión 0.1.6 trae nuevas formas de jugar, más opciones para construir y
+mejoras que hacen que cada mapa se sienta aún más completo.
+
+### Defensa Fronteriza llega en beta
+
+Prepárate para defender tus mapas en este nuevo modo. Para jugar se necesita el
+complemento opcional `Cartography.Utils`, que se instala por separado; la
+conversión y los modos habituales funcionan sin él.
+
+### Free For All arranca mejor
+
+Los pilotos ahora aparecen repartidos desde el comienzo, para que la partida
+empiece con acción y no con todos juntos en el mismo lugar.
+
+### Más puntos para aparecer
+
+La generación automática ahora prepara múltiples puntos de aparición para tus
+mapas.
+
+### Cristales que lucen mejor
+
+Los bloques de cristal reflejan la iluminación de forma más cuidada y natural.
+
+### La lava mantiene el peligro
+
+Aléjate rápido: la lava sigue haciendo daño durante unos segundos después de
+salir, igual que en Minecraft.
+
+### Más variedad para construir
+
+Slime, telarañas, hielo y sus variantes ya están listos para darles nuevos
+detalles a tus escenarios.
+
+### Coordenadas F3
+
+La copia de coordenadas está temporalmente deshabilitada mientras resolvemos
+un problema. Estamos trabajando para volver a habilitarla.
+
+### Obituarios más claros
+
+Ahora las muertes por lava aparecen como «Lava» y las muertes en cuerpos de
+agua como «Ahogado».
+
+### Cartography.Utils, por separado
+
+El complemento de Defensa Fronteriza ya no viene incluido con la aplicación.
+Cartography y la preparación de mapas siguen funcionando con normalidad sin
+instalarlo.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->

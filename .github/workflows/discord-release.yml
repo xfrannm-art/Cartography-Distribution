@@ -13,10 +13,6 @@ on:
         description: Published release tag
         required: true
         type: string
-      release_url:
-        description: Published release URL
-        required: true
-        type: string
       release_notes:
         description: Published release notes
         required: true
@@ -35,7 +31,6 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           RELEASE_NAME: ${{ github.event.release.name || github.event.inputs.release_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.release_tag }}
-          RELEASE_URL: ${{ github.event.release.html_url || github.event.inputs.release_url }}
           RELEASE_NOTES: ${{ github.event.release.body || github.event.inputs.release_notes }}
         run: |
           python - <<'PY'
@@ -46,9 +41,8 @@ jobs:
 
           name = os.environ.get("RELEASE_NAME", "").strip()
           tag = os.environ.get("RELEASE_TAG", "").strip()
-          release_url = os.environ.get("RELEASE_URL", "").strip()
-          if not tag or not release_url:
-              raise SystemExit("Release tag and URL are required.")
+          if not tag:
+              raise SystemExit("Release tag is required.")
           notes = os.environ.get("RELEASE_NOTES", "")
           notes = notes.replace("\r\n", "\n").strip()
           notes = "\n".join(
@@ -62,7 +56,6 @@ jobs:
               "allowed_mentions": {"parse": []},
               "embeds": [{
                   "title": (name or tag)[:256],
-                  "url": release_url,
                   "description": notes,
                   "color": 0xE56B2F,
                   "footer": {"text": tag},
