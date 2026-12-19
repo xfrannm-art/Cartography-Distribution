@@ -18,18 +18,12 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.2.1
+### Cartography v0.3
 
-## Novedades
+## ¡Nueva Actualización! - Cartography v0.3
+¿Qué hay de nuevo?
 
-- **Ziplines en el mapa:** ahora puedes agregar ziplines indicando las coordenadas de sus dos puntas; Cartography coloca las bases y genera el zipline nativo.
-- **Pings para spawns:** nuevo sistema de pings en el mapa para marcar rápidamente las coordenadas que quieras usar como spawns.
-- **Miniaturas de Mis mapas:** las imágenes ahora reflejan la loading screen configurada para cada mapa.
-- **Nombre dentro del juego:** editar el nombre desde la app también actualiza exactamente el texto visible in-game, sin cambiar el identificador técnico del mapa.
-- **Instalación de Cartography.Utils:** el Setup puede crear o reemplazar el mod dentro de `R2Northstar\mods`, instala el plugin de portapapeles y conserva scripts personalizados de mapas existentes.
-
-## Descargas
-
-- `Cartography-distribution.zip`: aplicación, herramientas de conversión y paquete limpio de Cartography.Utils.
-- `Cartography.Setup.exe`: instalador de la aplicación y opción para instalar o actualizar Cartography.Utils en Northstar.
+1. **La App de Cartography ahora está disponible a usuarios de la Beta**
+2. **¡Primeros mapas jugables ya están en la pestaña de Comunidad!** - Puedes descargar los mapas para jugarlos por tu cuenta e invitar a tus amigos en Northstar.
+3. **¡Correcciones menores de la app!** - Corregimos errores visuales de la pestaña de Comunidad.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
