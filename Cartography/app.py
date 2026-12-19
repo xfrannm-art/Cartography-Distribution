@@ -472,17 +472,18 @@ def _ensure_community_gallery(catalog):
     cache_parent = STATE_DIR / "community-gallery"
     cache_parent.mkdir(parents=True, exist_ok=True)
     gallery_directory = cache_parent / catalog["release_tag"]
-    expected_members = {
+    gallery_members = {
         f"{package['mod_name']}/{member}"
         for package in catalog["maps"]
-        for member in (
-            package["thumbnail_image"],
-            *package["gallery_images"],
-        )
+        for member in package["gallery_images"]
     }
-    if expected_members and all(
+    expected_members = gallery_members | {
+        f"{package['mod_name']}/{package['thumbnail_image']}"
+        for package in catalog["maps"]
+    }
+    if gallery_members and all(
         (gallery_directory / PurePosixPath(member)).is_file()
-        for member in expected_members
+        for member in gallery_members
     ):
         return gallery_directory
 
@@ -513,12 +514,16 @@ def _ensure_community_gallery(catalog):
                 member_path = PurePosixPath(member_name)
                 if (
                     not _safe_community_member(member_name)
-                    or member_name not in expected_members
                     or stat.S_IFMT(info.external_attr >> 16) == stat.S_IFLNK
-                    or member_name in extracted_members
                 ):
                     raise ValueError(
-                        f"Unsafe or unexpected community image: {member_name}"
+                        f"Unsafe community image: {member_name}"
+                    )
+                if member_name not in expected_members:
+                    continue
+                if member_name in extracted_members:
+                    raise ValueError(
+                        f"Duplicate community image: {member_name}"
                     )
                 unpacked_bytes += info.file_size
                 if unpacked_bytes > COMMUNITY_GALLERY_UNPACKED_MAX_BYTES:
@@ -528,8 +533,8 @@ def _ensure_community_gallery(catalog):
                 with archive.open(info) as source, target.open("xb") as output:
                     shutil.copyfileobj(source, output)
                 extracted_members.add(member_name)
-        if extracted_members != expected_members:
-            missing = sorted(expected_members - extracted_members)
+        if not gallery_members.issubset(extracted_members):
+            missing = sorted(gallery_members - extracted_members)
             raise ValueError(
                 "The community gallery is incomplete: " + ", ".join(missing)
             )
@@ -796,6 +801,53 @@ def read_community_package(archive_path):
         }
 
 
+def _download_community_thumbnail(package, member_name, image_path):
+    archive_filename = package.get("archive_filename")
+    if not _safe_community_filename(archive_filename, ".zip"):
+        raise ValueError("The community catalog has an invalid map archive.")
+    archive_url = package.get("archive_url")
+    if not archive_url:
+        raise ValueError("The community map archive is unavailable.")
+
+    with tempfile.TemporaryDirectory(
+        prefix="cartography-community-thumbnail-"
+    ) as temporary_directory:
+        archive_path = _download_community_file(
+            archive_url,
+            Path(temporary_directory) / archive_filename,
+        )
+        downloaded_package = read_community_package(archive_path)
+        if (
+            any(
+                downloaded_package[key] != package.get(key)
+                for key in ("mod_name", "map_name", "display_name")
+            )
+        ):
+            raise ValueError(
+                "The downloaded map does not match the GitHub catalog."
+            )
+        with zipfile.ZipFile(archive_path) as archive:
+            image_member = (
+                f"{downloaded_package['archive_root']}/{member_name}"
+            )
+            info = archive.getinfo(image_member)
+            if info.file_size > COMMUNITY_GALLERY_UNPACKED_MAX_BYTES:
+                raise ValueError("The community thumbnail is too large.")
+            image_data = archive.read(info)
+
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_image_path = image_path.with_name(
+        f".{image_path.name}.tmp"
+    )
+    try:
+        temporary_image_path.write_bytes(image_data)
+        temporary_image_path.replace(image_path)
+    finally:
+        if temporary_image_path.exists():
+            temporary_image_path.unlink()
+    return image_data
+
+
 def community_image_pixmap(package, member_name):
     image = QPixmap()
     if package.get("gallery_directory"):
@@ -805,7 +857,17 @@ def community_image_pixmap(package, member_name):
             / package["archive_root"]
             / PurePosixPath(member_name)
         )
-        if not image.load(str(image_path)):
+        if not image_path.is_file() and member_name == package.get("thumbnail_image"):
+            image_data = _download_community_thumbnail(
+                package,
+                member_name,
+                image_path,
+            )
+            if not image.loadFromData(image_data):
+                raise ValueError(
+                    f"Could not decode the community image {member}."
+                )
+        elif not image.load(str(image_path)):
             raise ValueError(f"Could not decode the community image {member}.")
     else:
         member = f"{package['archive_root']}/{member_name}"
@@ -818,7 +880,13 @@ def community_image_pixmap(package, member_name):
                 ) from error
         if not image.loadFromData(image_data):
             raise ValueError(f"Could not decode the community image {member}.")
-    if image.width() * 9 != image.height() * 16:
+    if (
+        member_name in {
+            "thumbnail/loadscreen.png",
+            package.get("thumbnail_image"),
+        }
+        and image.width() * 9 != image.height() * 16
+    ):
         raise ValueError(f"The community image {member} must be 16:9.")
     return image
 
@@ -1027,7 +1095,7 @@ class ClickableImageLabel(QLabel):
 
 
 class CommunityMapCard(QPushButton):
-    def __init__(self, entry, parent=None):
+    def __init__(self, entry, parent=None, preview_parent=None):
         super().__init__(parent)
         self.entry = entry
         self._images = (
@@ -1051,7 +1119,7 @@ class CommunityMapCard(QPushButton):
         self.setSizePolicy(size_policy)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        overlay_parent = parent if parent is not None else self
+        overlay_parent = preview_parent or parent or self
         self._hover_preview = CommunityHoverPreview(
             entry,
             self._images[0],
@@ -1095,16 +1163,24 @@ class CommunityMapCard(QPushButton):
         self.update()
 
     def _show_enlarged_preview(self):
-        parent = self.parentWidget()
-        if parent is None:
+        grid_parent = self.parentWidget()
+        preview_parent = self._hover_preview.parentWidget()
+        if preview_parent is None:
             return
-        width = self.width() * 2
-        height = self.height() * 2
-        position = self.mapTo(parent, QPoint(0, 0))
-        x = position.x() - (width - self.width()) // 2
-        y = position.y() - (height - self.height()) // 2
-        x = max(0, min(x, max(0, parent.width() - width)))
-        y = max(0, min(y, max(0, parent.height() - height)))
+        grid_layout = grid_parent.layout() if grid_parent is not None else None
+        if grid_layout is not None and grid_layout.count() == 1:
+            width = preview_parent.width()
+            height = preview_parent.height()
+            x = 0
+            y = 0
+        else:
+            width = min(self.width() * 2, preview_parent.width())
+            height = min(self.height() * 2, preview_parent.height())
+            position = self.mapTo(preview_parent, QPoint(0, 0))
+            x = position.x() - (width - self.width()) // 2
+            y = position.y() - (height - self.height()) // 2
+            x = max(0, min(x, max(0, preview_parent.width() - width)))
+            y = max(0, min(y, max(0, preview_parent.height() - height)))
         self._hover_preview.setGeometry(x, y, width, height)
         self._hover_preview.set_image(self._images[self._image_index])
         self._hover_preview.show()
@@ -2966,6 +3042,10 @@ class MainWindow(QMainWindow):
         gallery_content_layout.addWidget(self.community_grid)
         gallery_content_layout.addStretch(1)
         gallery_scroll.setWidget(gallery_content)
+        self.community_gallery_viewport = gallery_scroll.viewport()
+        gallery_scroll.verticalScrollBar().valueChanged.connect(
+            self.hide_community_hover_previews
+        )
         gallery_layout.addWidget(gallery_scroll, 1)
         self.community_content_stack.addWidget(gallery_page)
 
@@ -3641,7 +3721,11 @@ class MainWindow(QMainWindow):
         self.community_cards = []
         for package in packages:
             try:
-                card = CommunityMapCard(package, self.community_grid)
+                card = CommunityMapCard(
+                    package,
+                    self.community_grid,
+                    self.community_gallery_viewport,
+                )
             except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
                 source = (
                     package.get("archive_filename")
@@ -3668,6 +3752,10 @@ class MainWindow(QMainWindow):
         self.community_status_label.setVisible(bool(warnings))
         self._refresh_community_mode_filter()
         self.filter_community_gallery()
+
+    def hide_community_hover_previews(self, *_args):
+        for _package, card in getattr(self, "community_cards", []):
+            card._hover_preview.hide()
 
     def _refresh_community_mode_filter(self):
         selected_mode = self.community_mode_filter.currentData()
