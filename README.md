@@ -18,19 +18,18 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-## ¡Nueva Actualización! - Cartography v0.2.0 <@&1567309703644450916>
+### Cartography v0.2.1
 
-¿Qué hay de nuevo?
+## Novedades
 
-1. **¡Las release notes, ahora en Discord!** - Cada versión se anuncia
-   automáticamente con sus novedades en un mensaje de texto.
-2. **¡La Defensa Fronteriza está en beta!** - Prueba el nuevo modo con el
-   complemento opcional `Cartography.Utils`; la conversión normal funciona
-   aunque no lo tengas.
-3. **¡La partida arranca como debe!** - Free For All ya no reúne a los pilotos
-   en un único punto y los spawns automáticos generan varias ubicaciones.
-4. **¡Dale más vida a tus mapas!** - Cristales con iluminación mejorada y
-   nuevos bloques de slime, telarañas, hielo y sus variantes.
-5. **¡Cuidado: la lava no perdona!** - Su daño dura unos segundos tras salir;
-   los obituarios muestran «Lava» y «Ahogado».
+- **Ziplines en el mapa:** ahora puedes agregar ziplines indicando las coordenadas de sus dos puntas; Cartography coloca las bases y genera el zipline nativo.
+- **Pings para spawns:** nuevo sistema de pings en el mapa para marcar rápidamente las coordenadas que quieras usar como spawns.
+- **Miniaturas de Mis mapas:** las imágenes ahora reflejan la loading screen configurada para cada mapa.
+- **Nombre dentro del juego:** editar el nombre desde la app también actualiza exactamente el texto visible in-game, sin cambiar el identificador técnico del mapa.
+- **Instalación de Cartography.Utils:** el Setup puede crear o reemplazar el mod dentro de `R2Northstar\mods`, instala el plugin de portapapeles y conserva scripts personalizados de mapas existentes.
+
+## Descargas
+
+- `Cartography-distribution.zip`: aplicación, herramientas de conversión y paquete limpio de Cartography.Utils.
+- `Cartography.Setup.exe`: instalador de la aplicación y opción para instalar o actualizar Cartography.Utils en Northstar.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
