@@ -20,5 +20,8 @@ executables, and non-redistributable game data are not included.
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
 ### Cartography v0.3.1
 
-Cambio estético: La app ahora se ajusta a los colores de Latinfall.
+## ¡Nueva Actualización! - Cartography v0.3.1
+¿Qué hay de nuevo?
+
+1. **Cambio estético:** La app ahora se ajusta a los colores de Latinfall.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
