@@ -20,50 +20,8 @@ PATCH_NOTES_INTRO = (
 )
 PATCH_NOTE_SECTIONS = (
     (
-        "Beta de Defensa Fronteriza",
-        "La beta está disponible como complemento opcional. Para jugar "
-        "Defensa Fronteriza, instala Cartography.Utils por separado.",
-    ),
-    (
-        "Spawns de Free-for-All",
-        "Corregimos el spawn inicial que hacía que todos los pilotos "
-        "aparecieran juntos al comenzar una partida.",
-    ),
-    (
-        "Spawns automáticos",
-        "Corregimos la creación de spawns automáticos: ahora se generan "
-        "varios puntos de aparición.",
-    ),
-    (
-        "Cristales e iluminación",
-        "Mejoramos el procesamiento de los bloques de cristal y la forma en "
-        "que reflejan la iluminación.",
-    ),
-    (
-        "Daño residual de lava",
-        "La lava sigue causando daño durante unos segundos después de salir "
-        "de ella, como en Minecraft.",
-    ),
-    (
-        "Nuevos bloques",
-        "Slime, telarañas, hielo y sus variantes ya están disponibles en la "
-        "conversión.",
-    ),
-    (
-        "Copia de coordenadas con F3",
-        "La copia de coordenadas con F3 está deshabilitada temporalmente por "
-        "un error. Estamos trabajando para resolverlo.",
-    ),
-    (
-        "Obituarios",
-        "Las muertes por lava aparecen como «Lava» y las muertes en cuerpos "
-        "de agua como «Ahogado».",
-    ),
-    (
-        "Distribución modular",
-        "La app ya no incluye el complemento Cartography.Utils. El resto de "
-        "Cartography funciona con normalidad; Defensa Fronteriza requiere "
-        "instalar el mod por separado.",
+        "Cambio estético",
+        "La app ahora se ajusta a los colores de Latinfall.",
     ),
 )
 LAST_SEEN_VERSION_SETTING = "last_seen_patch_notes_version"
@@ -90,7 +48,7 @@ def _patch_notes_html():
             margin: 0 0 12px;
           }}
           h3 {{
-            color: #69c5ff;
+            color: #B861FF;
             font-size: 12pt;
             font-weight: 700;
             margin: 14px 0 4px;

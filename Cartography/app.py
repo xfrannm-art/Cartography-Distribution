@@ -1050,7 +1050,7 @@ class HomeHeroBanner(QWidget):
             painter.fillRect(self.rect(), QColor("#081521"))
         if self._background_visible:
             painter.fillRect(self.rect(), QColor(5, 12, 20, 145))
-        painter.setPen(QPen(QColor("#04c8f5"), 3))
+        painter.setPen(QPen(QColor("#B861FF"), 3))
         painter.drawLine(
             18,
             self.height() - 3,
@@ -1196,7 +1196,7 @@ class CommunityMapCard(QPushButton):
             self.entry.get("display_name", self.entry["map_name"]),
             self.font(),
         )
-        border = QColor("#21c3e8") if self.underMouse() else QColor("#35536a")
+        border = QColor("#B861FF") if self.underMouse() else QColor("#51405B")
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(border, 2 if self.underMouse() else 1))
         painter.drawRoundedRect(self.rect().adjusted(1, 1, -2, -2), 8, 8)
@@ -1269,7 +1269,7 @@ class CommunityHoverPreview(QWidget):
             self.font(),
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor("#21c3e8"), 2))
+        painter.setPen(QPen(QColor("#B861FF"), 2))
         painter.drawRoundedRect(self.rect().adjusted(1, 1, -2, -2), 8, 8)
 
 
@@ -1461,8 +1461,8 @@ class AnimatedLoadingBar(QWidget):
             fill_width,
             0,
         )
-        gradient.setColorAt(0.0, QColor("#0877a6"))
-        gradient.setColorAt(1.0, QColor("#20c9ed"))
+        gradient.setColorAt(0.0, QColor("#9638D4"))
+        gradient.setColorAt(1.0, QColor("#C780FF"))
         painter.setBrush(gradient)
         painter.drawRoundedRect(
             QRectF(0, 0, fill_width, track.height()), 4, 4
@@ -1472,9 +1472,9 @@ class AnimatedLoadingBar(QWidget):
         painter.save()
         painter.setClipRect(QRectF(0, 0, fill_width, track.height()))
         shine = QLinearGradient(glow_x, 0, glow_x + glow_width, 0)
-        shine.setColorAt(0.0, QColor(72, 229, 255, 0))
-        shine.setColorAt(0.5, QColor(135, 245, 255, 180))
-        shine.setColorAt(1.0, QColor(72, 229, 255, 0))
+        shine.setColorAt(0.0, QColor(184, 97, 255, 0))
+        shine.setColorAt(0.5, QColor(224, 184, 255, 180))
+        shine.setColorAt(1.0, QColor(184, 97, 255, 0))
         painter.setBrush(shine)
         painter.drawRoundedRect(
             QRectF(glow_x, 0, glow_width, track.height()), 4, 4
@@ -1642,7 +1642,7 @@ class StartupSplash(QWidget):
         self.setStyleSheet(_scale_stylesheet_dimensions("""
             QWidget#startupSplash {
                 color: #eef8ff;
-                border: 1px solid #19c8ef;
+                border: 1px solid #B861FF;
                 background: #07111b;
             }
             QLabel#splashTitle {
@@ -1658,7 +1658,7 @@ class StartupSplash(QWidget):
                 letter-spacing: 3px;
             }
             QLabel#splashPercent {
-                color: #c9f7ff;
+                color: #ead8fb;
                 font-size: 12px;
                 font-weight: 700;
                 min-width: 38px;
@@ -2379,7 +2379,7 @@ class MainWindow(QMainWindow):
             QPushButton {
                 color: #dceaf4;
                 background: #152331;
-                border: 1px solid #345066;
+                border: 1px solid #4D3D59;
                 border-radius: 6px;
                 padding: 8px 13px;
                 min-height: 20px;
@@ -2387,31 +2387,31 @@ class MainWindow(QMainWindow):
             QPushButton:hover {
                 color: #f3fbff;
                 background: #1b3447;
-                border-color: #2489ad;
+                border-color: #B861FF;
             }
             QPushButton:disabled {
                 color: #748697;
                 background: #111b25;
-                border-color: #263745;
+                border-color: #37313D;
             }
             QPushButton#primaryButton {
                 color: #f3fbff;
-                background: #087eaf;
-                border-color: #20c1e8;
+                background: #B861FF;
+                border-color: #D18BFF;
                 font-weight: 700;
             }
-            QPushButton#primaryButton:hover { background: #079acb; }
+            QPushButton#primaryButton:hover { background: #C778FF; }
             QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit,
             QPlainTextEdit, QListWidget {
                 color: #e2edf5;
                 background: #0c1924;
-                border: 1px solid #2a4659;
+                border: 1px solid #463652;
                 border-radius: 6px;
                 padding: 8px 10px;
             }
             QLineEdit:focus, QComboBox:focus, QSpinBox:focus,
             QDoubleSpinBox:focus, QTextEdit:focus, QPlainTextEdit:focus {
-                border-color: #12bce8;
+                border-color: #B861FF;
             }
             QComboBox::drop-down {
                 width: 24px;
@@ -2420,12 +2420,12 @@ class MainWindow(QMainWindow):
             QComboBox QAbstractItemView {
                 color: #e2edf5;
                 background: #0c1924;
-                selection-background-color: #0c526d;
-                border: 1px solid #2a4659;
+                selection-background-color: #4B2863;
+                border: 1px solid #463652;
             }
             QGroupBox {
                 color: #dceaf4;
-                border: 1px solid #2a4659;
+                border: 1px solid #463652;
                 border-radius: 9px;
                 margin-top: 13px;
                 padding: 14px;
@@ -2436,18 +2436,18 @@ class MainWindow(QMainWindow):
                 subcontrol-origin: margin;
                 left: 12px;
                 padding: 0 6px;
-                color: #92dff2;
+                color: #D6A7FF;
             }
             QTabWidget::pane {
                 background: #0c1721;
-                border: 1px solid #263d4f;
+                border: 1px solid #3C2E48;
                 border-radius: 7px;
                 top: -1px;
             }
             QTabBar::tab {
                 color: #9eb2c2;
                 background: #101c27;
-                border: 1px solid #263d4f;
+                border: 1px solid #3C2E48;
                 border-bottom: none;
                 border-top-left-radius: 6px;
                 border-top-right-radius: 6px;
@@ -2456,8 +2456,8 @@ class MainWindow(QMainWindow):
             }
             QTabBar::tab:selected {
                 color: #effaff;
-                background: #0c3547;
-                border-color: #159fbe;
+                background: #3B2250;
+                border-color: #B861FF;
             }
             QTabBar::tab:hover { color: #effaff; }
             QTabBar#mapEditorTabBar::tab:disabled {
@@ -2471,7 +2471,7 @@ class MainWindow(QMainWindow):
             }
             QScrollArea { border: none; background: transparent; }
             QTableWidget::item:selected {
-                background: #0b3950;
+                background: #3B2250;
                 color: #ffffff;
             }
             QCheckBox, QRadioButton { spacing: 8px; }
@@ -2481,44 +2481,44 @@ class MainWindow(QMainWindow):
             }
             QCheckBox::indicator:unchecked {
                 background: #0c1924;
-                border: 1px solid #547086;
+                border: 1px solid #786686;
                 border-radius: 3px;
             }
             QCheckBox::indicator:checked {
-                background: #08a0c9;
-                border: 1px solid #27d0f0;
+                background: #A548E6;
+                border: 1px solid #D4A0FF;
                 border-radius: 3px;
                 image: url("CHECK_ICON_URL");
             }
             QRadioButton::indicator:unchecked {
                 background: #0c1924;
-                border: 1px solid #547086;
+                border: 1px solid #786686;
                 border-radius: 8px;
             }
             QRadioButton::indicator:checked {
-                background: #08a0c9;
-                border: 1px solid #27d0f0;
+                background: #A548E6;
+                border: 1px solid #D4A0FF;
                 border-radius: 8px;
             }
             QAbstractItemView {
-                selection-background-color: #0c526d;
+                selection-background-color: #4B2863;
                 selection-color: #ffffff;
             }
             QProgressBar {
                 color: #dceaf4;
-                border: 1px solid #2a4659;
+                border: 1px solid #463652;
                 border-radius: 5px;
                 background: #0c1924;
                 height: 14px;
             }
             QProgressBar::chunk {
-                background: #09a8d7;
+                background: #B861FF;
                 border-radius: 4px;
             }
             QToolTip {
                 color: #eef8ff;
                 background: #102330;
-                border: 1px solid #19a9cb;
+                border: 1px solid #B861FF;
                 padding: 5px;
             }
         """
@@ -2765,12 +2765,12 @@ class MainWindow(QMainWindow):
             }
             QWidget#homePage QFrame#homeSidebar,
             QWidget#homePage QFrame#homeMapPanel {
-                border: 1px solid #263b4d;
+                border: 1px solid #3B2F46;
                 border-radius: 12px;
                 background-color: #09121c;
             }
             QWidget#homePage QWidget#homeHeroBanner {
-                border: 1px solid #1d5b73;
+                border: 1px solid #60377C;
                 border-radius: 12px;
             }
             QLabel#homeBrandTitle {
@@ -2813,8 +2813,8 @@ class MainWindow(QMainWindow):
             }
             QPushButton#homeNavigationActive {
                 color: #e9faff;
-                background: #0c3547;
-                border: 1px solid #00bde9;
+                background: #3B2250;
+                border: 1px solid #B861FF;
             }
             QPushButton#homeNavigationButton {
                 color: #9eb2c2;
@@ -2824,31 +2824,31 @@ class MainWindow(QMainWindow):
             QPushButton#homeNavigationButton:hover {
                 color: #e7f2fb;
                 background: #132431;
-                border-color: #294354;
+                border-color: #4A3655;
             }
             QPushButton#homeCreateButton {
                 color: #f3fbff;
                 font-size: 14px;
                 font-weight: 700;
                 padding: 9px 18px;
-                border: 1px solid #24d3ff;
+                border: 1px solid #D18BFF;
                 border-radius: 7px;
                 background: qlineargradient(
                     x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #079dd5, stop:1 #0877b8
+                    stop:0 #B861FF, stop:1 #9638D4
                 );
             }
             QPushButton#homeCreateButton:hover {
-                background: #09a9e3;
+                background: #C778FF;
             }
             QPushButton#saveConfigurationButton {
                 color: #f3fbff;
-                background: #087eaf;
-                border: 1px solid #20c1e8;
+                background: #B861FF;
+                border: 1px solid #D18BFF;
                 font-weight: 700;
             }
             QPushButton#saveConfigurationButton:hover {
-                background: #079acb;
+                background: #C778FF;
             }
             QComboBox#homeSortSelector {
                 min-width: 120px;
@@ -2857,45 +2857,45 @@ class MainWindow(QMainWindow):
                 font-size: 11px;
                 color: #dceaf4;
                 background: #0c1722;
-                border: 1px solid #334d61;
+                border: 1px solid #4A3955;
                 border-radius: 6px;
             }
             QTableWidget#homeMapTable {
                 color: #deebf5;
                 background: #07111b;
                 alternate-background-color: #0a1621;
-                border: 1px solid #20384a;
+                border: 1px solid #3D2F49;
                 border-radius: 8px;
-                gridline-color: #1c3040;
-                selection-background-color: #0b3950;
+                gridline-color: #33263E;
+                selection-background-color: #3B2250;
                 selection-color: #ffffff;
             }
             QTableWidget#homeMapTable::item {
                 padding: 5px 10px;
-                border-bottom: 1px solid #192c3b;
+                border-bottom: 1px solid #342841;
             }
             QTableWidget#homeMapTable::item:selected {
-                background: #0b3950;
-                border-top: 1px solid #00c8f5;
-                border-bottom: 1px solid #00c8f5;
+                background: #3B2250;
+                border-top: 1px solid #B861FF;
+                border-bottom: 1px solid #B861FF;
             }
             QWidget#homePage QHeaderView::section {
                 color: #9bb2c3;
                 padding: 9px 10px;
                 background: #0d1a26;
                 border: none;
-                border-bottom: 1px solid #284253;
+                border-bottom: 1px solid #483653;
                 font-size: 10px;
                 font-weight: 700;
             }
             QPushButton#editMapButton {
                 background: #102a3a;
-                border: 1px solid #2783a9;
+                border: 1px solid #7541A1;
                 border-radius: 6px;
             }
             QPushButton#editMapButton:hover {
-                background: #16415a;
-                border-color: #30c6f0;
+                background: #4B2863;
+                border-color: #D18BFF;
             }
             QPushButton#deleteMapButton {
                 background: #291b21;
@@ -2918,23 +2918,23 @@ class MainWindow(QMainWindow):
             QPushButton#mapPageButton {
                 color: #cbe4ef;
                 background: #10212e;
-                border: 1px solid #2a5369;
+                border: 1px solid #493857;
                 border-radius: 6px;
                 padding: 6px 12px;
                 min-height: 18px;
             }
             QPushButton#mapPageButton:hover {
                 background: #153449;
-                border-color: #1eb4d7;
+                border-color: #B861FF;
             }
             QPushButton#mapPageButton:disabled {
                 color: #61798b;
                 background: #0b151e;
-                border-color: #203342;
+                border-color: #36303D;
             }
             QGroupBox#texturePacksGroup {
                 background: #0a1a25;
-                border-color: #1a6981;
+                border-color: #60377C;
             }
             QLabel#configurationSubtitle,
             QLabel#configurationHelp {
@@ -2949,9 +2949,9 @@ class MainWindow(QMainWindow):
                 font-weight: 700;
             }
             QLabel#communityPublishStatus[status="working"] {
-                color: #c9efff;
-                background: #102a38;
-                border-color: #2685a8;
+                color: #ead8fb;
+                background: #28183A;
+                border-color: #7541A1;
             }
             QLabel#communityPublishStatus[status="success"] {
                 color: #c9f5d3;
@@ -2964,9 +2964,9 @@ class MainWindow(QMainWindow):
                 border-color: #aa4747;
             }
             QLabel#texturePackHelp {
-                color: #a7cfda;
-                background: #0c202a;
-                border: 1px solid #1b5367;
+                color: #dec7ee;
+                background: #1A1223;
+                border: 1px solid #55346C;
                 border-radius: 6px;
                 padding: 10px 12px;
             }
@@ -3080,7 +3080,7 @@ class MainWindow(QMainWindow):
             Qt.AlignmentFlag.AlignCenter
         )
         self.community_detail_loadscreen.setStyleSheet(
-            "background: #08131d; border: 1px solid #35536a; border-radius: 6px;"
+            "background: #08131d; border: 1px solid #51405B; border-radius: 6px;"
         )
         overview.addWidget(self.community_detail_loadscreen)
         metadata = QVBoxLayout()
@@ -3259,7 +3259,7 @@ class MainWindow(QMainWindow):
         )
         self.community_publish_loadscreen_preview.setWordWrap(True)
         self.community_publish_loadscreen_preview.setStyleSheet(
-            "background: #08131d; border: 1px solid #35536a; border-radius: 6px;"
+            "background: #08131d; border: 1px solid #51405B; border-radius: 6px;"
         )
         loadscreen_layout.addWidget(self.community_publish_loadscreen_preview)
         select_loadscreen_button = QPushButton("Elegir pantalla de carga")
@@ -3553,7 +3553,7 @@ class MainWindow(QMainWindow):
             QPushButton#helpSectionToggle {
                 text-align: left;
                 padding: 10px 14px;
-                border: 1px solid #294354;
+                border: 1px solid #4A3655;
                 border-radius: 7px;
                 background: #132431;
                 color: #e7f2fb;
@@ -3562,8 +3562,8 @@ class MainWindow(QMainWindow):
             }
             QPushButton#helpSectionToggle:hover,
             QPushButton#helpSectionToggle:checked {
-                background: #0c3547;
-                border-color: #00bde9;
+                background: #3B2250;
+                border-color: #B861FF;
             }
             QLabel#helpQuestion {
                 color: #e9f4fc;
