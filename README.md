@@ -18,10 +18,10 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.3.1
+### Cartography v0.3.2
 
-## ¡Nueva Actualización! - Cartography v0.3.1
+## ¡Nueva Actualización! - Cartography v0.3.2
 ¿Qué hay de nuevo?
 
-1. **Cambio estético:** La app ahora se ajusta a los colores de Latinfall.
+1. **Community:** Las tarjetas muestran las etiquetas del catálogo y los mapas inactivos quedan ocultos.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
