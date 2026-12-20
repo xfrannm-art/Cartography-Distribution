@@ -18,12 +18,7 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.3
+### Cartography v0.3.1
 
-## ¡Nueva Actualización! - Cartography v0.3
-¿Qué hay de nuevo?
-
-1. **La App de Cartography ahora está disponible a usuarios de la Beta**
-2. **¡Primeros mapas jugables ya están en la pestaña de Comunidad!** - Puedes descargar los mapas para jugarlos por tu cuenta e invitar a tus amigos en Northstar.
-3. **¡Correcciones menores de la app!** - Corregimos errores visuales de la pestaña de Comunidad.
+Cambio estético: La app ahora se ajusta a los colores de Latinfall.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
