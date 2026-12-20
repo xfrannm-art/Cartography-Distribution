@@ -271,6 +271,8 @@ COMMUNITY_CATALOG_MAX_BYTES = 2 * 1024 * 1024
 COMMUNITY_ARCHIVE_MAX_BYTES = 100 * 1024 * 1024
 COMMUNITY_GALLERY_MAX_BYTES = 64 * 1024 * 1024
 COMMUNITY_GALLERY_UNPACKED_MAX_BYTES = 100 * 1024 * 1024
+COMMUNITY_TAGS = ("Competitivo", "Casual", "Premium", "Meme")
+_VALID_COMMUNITY_TAGS = frozenset(COMMUNITY_TAGS)
 
 
 def _open_community_url(url, allowed_hosts):
@@ -351,6 +353,22 @@ def _safe_community_member(value):
     )
 
 
+def _normalize_community_tags(value):
+    if not isinstance(value, list):
+        return []
+    tags = []
+    seen = set()
+    for tag in value:
+        if (
+            isinstance(tag, str)
+            and tag in _VALID_COMMUNITY_TAGS
+            and tag not in seen
+        ):
+            tags.append(tag)
+            seen.add(tag)
+    return tags
+
+
 def _validate_community_catalog(catalog):
     if not isinstance(catalog, dict) or catalog.get("schema_version") != 1:
         raise ValueError("The GitHub community catalog has an unsupported format.")
@@ -379,6 +397,7 @@ def _validate_community_catalog(catalog):
         map_name = package.get("map_name")
         display_name = package.get("display_name")
         archive_filename = package.get("archive")
+        active = package.get("active", True)
         if (
             not isinstance(mod_name, str)
             or mod_name in ("", ".", "..")
@@ -392,6 +411,7 @@ def _validate_community_catalog(catalog):
             or not _safe_community_filename(archive_filename, ".zip")
             or mod_name in seen_mod_names
             or archive_filename in seen_archive_names
+            or not isinstance(active, bool)
         ):
             raise ValueError("The GitHub community catalog contains an invalid map identity.")
         thumbnail_image = package.get("thumbnail_image")
@@ -422,6 +442,7 @@ def _validate_community_catalog(catalog):
             "mod_name": mod_name,
             "map_name": map_name,
             "display_name": display_name,
+            "active": active,
             "author": package.get("author"),
             "created_at": package.get("created_at"),
             "description": package.get("description"),
@@ -429,6 +450,7 @@ def _validate_community_catalog(catalog):
             "archive_filename": archive_filename,
             "thumbnail_image": thumbnail_image,
             "gallery_images": gallery_images,
+            "tags": _normalize_community_tags(package.get("tags")),
         })
 
     return {
@@ -798,6 +820,7 @@ def read_community_package(archive_path):
             "display_name": display_name,
             "modes": list(dict.fromkeys(modes)),
             "gallery_images": gallery_images,
+            "tags": _normalize_community_tags(metadata.get("tags")),
         }
 
 
@@ -907,6 +930,8 @@ def discover_community_packages(directory=None):
             return [], [f"Could not load Community from GitHub: {error}"]
         packages = []
         for item in catalog["maps"]:
+            if not item["active"]:
+                continue
             package = dict(item)
             package["archive_root"] = item["mod_name"]
             package["gallery_directory"] = str(gallery_directory)
@@ -1098,6 +1123,10 @@ class CommunityMapCard(QPushButton):
     def __init__(self, entry, parent=None, preview_parent=None):
         super().__init__(parent)
         self.entry = entry
+        self.tags = _normalize_community_tags(entry.get("tags"))
+        self.setAccessibleDescription(
+            ", ".join(translate_ui_text(tag) for tag in self.tags)
+        )
         self._images = (
             community_image_pixmap(
                 entry,
@@ -1195,6 +1224,7 @@ class CommunityMapCard(QPushButton):
             self._images[self._image_index],
             self.entry.get("display_name", self.entry["map_name"]),
             self.font(),
+            self.tags,
         )
         border = QColor("#B861FF") if self.underMouse() else QColor("#51405B")
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -1202,7 +1232,7 @@ class CommunityMapCard(QPushButton):
         painter.drawRoundedRect(self.rect().adjusted(1, 1, -2, -2), 8, 8)
 
 
-def draw_community_card(painter, rect, image, title, base_font):
+def draw_community_card(painter, rect, image, title, base_font, tags=()):
     scaled = image.scaled(
         rect.size().toSize(),
         Qt.AspectRatioMode.KeepAspectRatio,
@@ -1243,12 +1273,74 @@ def draw_community_card(painter, rect, image, title, base_font):
         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
         name,
     )
+    draw_community_tag_chips(
+        painter,
+        rect,
+        tags,
+        base_font,
+        band_height,
+    )
+
+
+def draw_community_tag_chips(painter, rect, tags, base_font, reserved_bottom):
+    tags = _normalize_community_tags(tags)
+    if not tags or rect.width() <= 0 or rect.height() <= 0:
+        return
+
+    margin = max(4, round(rect.height() * 0.05))
+    horizontal_padding = max(5, round(rect.height() * 0.05))
+    vertical_padding = max(2, round(rect.height() * 0.02))
+    gap = max(4, round(rect.height() * 0.03))
+    row_gap = max(3, round(rect.height() * 0.025))
+    badge_font = QFont(base_font)
+    badge_font.setPointSize(
+        max(7, min(10, round(rect.height() * 0.075)))
+    )
+    badge_font.setWeight(QFont.Weight.DemiBold)
+    metrics = QFontMetrics(badge_font)
+    badge_height = metrics.height() + 2 * vertical_padding
+    left = rect.x() + margin
+    right = rect.x() + rect.width() - margin
+    bottom = rect.y() + rect.height() - reserved_bottom - margin
+    x = left
+    y = rect.y() + margin
+
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setFont(badge_font)
+    for tag in tags:
+        label = translate_ui_text(tag)
+        badge_width = metrics.horizontalAdvance(label) + 2 * horizontal_padding
+        if badge_width > right - left:
+            continue
+        if x > left and x + badge_width > right:
+            x = left
+            y += badge_height + row_gap
+        if y + badge_height > bottom:
+            break
+        badge_rect = QRectF(x, y, badge_width, badge_height)
+        painter.setBrush(QColor("#28183A"))
+        painter.setPen(QPen(QColor("#7541A1"), 1))
+        painter.drawRoundedRect(
+            badge_rect,
+            badge_height / 2,
+            badge_height / 2,
+        )
+        painter.setPen(QColor("#F3E9FB"))
+        painter.drawText(
+            badge_rect,
+            Qt.AlignmentFlag.AlignCenter,
+            label,
+        )
+        x += badge_width + gap
+    painter.restore()
 
 
 class CommunityHoverPreview(QWidget):
     def __init__(self, entry, image, parent=None):
         super().__init__(parent)
         self.entry = entry
+        self.tags = _normalize_community_tags(entry.get("tags"))
         self._image = image
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -1267,6 +1359,7 @@ class CommunityHoverPreview(QWidget):
             self._image,
             self.entry.get("display_name", self.entry["map_name"]),
             self.font(),
+            self.tags,
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(QColor("#B861FF"), 2))
@@ -2940,6 +3033,15 @@ class MainWindow(QMainWindow):
             QLabel#configurationHelp {
                 color: #9fb3c1;
             }
+            QLabel#communityTagChip {
+                color: #ead8fb;
+                background: #28183A;
+                border: 1px solid #7541A1;
+                border-radius: 9px;
+                padding: 3px 8px;
+                font-size: 9px;
+                font-weight: 700;
+            }
             QLabel#communityPublishStatus {
                 color: #ffe0bd;
                 background: #2b1d12;
@@ -3088,6 +3190,28 @@ class MainWindow(QMainWindow):
         self.community_detail_name.setProperty("preserveText", True)
         self.community_detail_name.setObjectName("homeHeading")
         self.community_detail_name.setWordWrap(True)
+        self.community_detail_tags = QWidget()
+        self.community_detail_tags.setObjectName("communityDetailTags")
+        self.community_detail_tags_layout = QHBoxLayout(
+            self.community_detail_tags
+        )
+        self.community_detail_tags_layout.setContentsMargins(0, 0, 0, 0)
+        self.community_detail_tags_layout.setSpacing(6)
+        self.community_detail_tag_labels = []
+        for _tag in COMMUNITY_TAGS:
+            chip = QLabel()
+            chip.setObjectName("communityTagChip")
+            chip.setProperty("preserveText", True)
+            chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            chip.hide()
+            self.community_detail_tags_layout.addWidget(
+                chip,
+                0,
+                Qt.AlignmentFlag.AlignLeft,
+            )
+            self.community_detail_tag_labels.append(chip)
+        self.community_detail_tags_layout.addStretch(1)
+        self.community_detail_tags.hide()
         self.community_detail_author = QLabel()
         self.community_detail_created = QLabel()
         self.community_detail_modes = QLabel()
@@ -3099,6 +3223,7 @@ class MainWindow(QMainWindow):
             label.setObjectName("configurationSubtitle")
             label.setWordWrap(True)
         metadata.addWidget(self.community_detail_name)
+        metadata.addWidget(self.community_detail_tags)
         metadata.addSpacing(6)
         metadata.addWidget(self.community_detail_author)
         metadata.addWidget(self.community_detail_created)
@@ -3824,6 +3949,17 @@ class MainWindow(QMainWindow):
     def show_community_gallery(self):
         self.community_content_stack.setCurrentIndex(0)
 
+    def _set_community_detail_tags(self, tags):
+        tags = _normalize_community_tags(tags)
+        for index, chip in enumerate(self.community_detail_tag_labels):
+            if index < len(tags):
+                chip.setText(translate_ui_text(tags[index]))
+                chip.show()
+            else:
+                chip.clear()
+                chip.hide()
+        self.community_detail_tags.setVisible(bool(tags))
+
     def open_community_map(self, package):
         try:
             image = community_image_pixmap(
@@ -3858,6 +3994,7 @@ class MainWindow(QMainWindow):
         self.community_detail_name.setText(
             package.get("display_name", package["map_name"])
         )
+        self._set_community_detail_tags(package.get("tags"))
         author = package.get("author") or "Comunidad de Cartography"
         self.community_detail_author.setText(f"Author: {author}")
         created = (

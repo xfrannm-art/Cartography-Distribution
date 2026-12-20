@@ -20,8 +20,9 @@ PATCH_NOTES_INTRO = (
 )
 PATCH_NOTE_SECTIONS = (
     (
-        "Cambio estético",
-        "La app ahora se ajusta a los colores de Latinfall.",
+        "Community",
+        "Las tarjetas muestran las etiquetas del catálogo y los mapas "
+        "inactivos quedan ocultos.",
     ),
 )
 LAST_SEEN_VERSION_SETTING = "last_seen_patch_notes_version"
