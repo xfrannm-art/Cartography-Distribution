@@ -8523,6 +8523,7 @@ def main():
         "splash_finished": False,
         "update_result": None,
         "resolved": False,
+        "main_window": None,
     }
 
     def continue_startup():
@@ -8545,6 +8546,7 @@ def main():
                 f"Update check unavailable; continuing: {result.error}",
             )
         window = MainWindow()
+        startup["main_window"] = window
         splash.close()
         show_patch_notes_if_needed(window)
         if window.requires_initial_configuration:

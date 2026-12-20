@@ -20,9 +20,9 @@ PATCH_NOTES_INTRO = (
 )
 PATCH_NOTE_SECTIONS = (
     (
-        "Community",
-        "Las tarjetas muestran las etiquetas del catálogo y los mapas "
-        "inactivos quedan ocultos.",
+        "Inicio",
+        "Se corrigió un problema que impedía abrir la ventana principal "
+        "al terminar la carga inicial.",
     ),
 )
 LAST_SEEN_VERSION_SETTING = "last_seen_patch_notes_version"
