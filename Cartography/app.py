@@ -2423,12 +2423,20 @@ class MainWindow(QMainWindow):
                 configured_mods_path is not None
                 and validate_mods_dir(configured_mods_path)
             )
-            self.requires_initial_configuration = not has_valid_mods_dir
             self.mods_dir = (
                 configured_mods_path
-                if configured_mods_path is not None
+                if has_valid_mods_dir
                 else default_mods_dir()
             )
+            has_available_mods_dir = (
+                self.mods_dir is not None
+                and validate_mods_dir(self.mods_dir)
+            )
+            self.requires_initial_configuration = not has_available_mods_dir
+            if has_available_mods_dir and not has_valid_mods_dir:
+                self.settings["mods_dir"] = str(
+                    Path(self.mods_dir).resolve()
+                )
             settings_error = ""
         except (OSError, ValueError, TypeError) as error:
             self.settings = {}
@@ -8547,14 +8555,13 @@ def main():
             )
         window = MainWindow()
         startup["main_window"] = window
-        splash.close()
-        show_patch_notes_if_needed(window)
         if window.requires_initial_configuration:
             initial_path = str(window.mods_dir or "")
             while True:
                 dialog = FirstRunModsFolderDialog(initial_path, window)
                 if dialog.exec() != QDialog.DialogCode.Accepted:
                     window.close()
+                    splash.close()
                     app.quit()
                     return
                 initial_path = dialog.selected_path
@@ -8569,7 +8576,9 @@ def main():
                     continue
                 break
         window.open_community()
+        splash.close()
         window.show()
+        show_patch_notes_if_needed(window)
         if screen is not None and window.ui_scale < 1.0:
             frame = window.frameGeometry()
             frame.moveCenter(screen.availableGeometry().center())

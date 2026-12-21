@@ -684,6 +684,22 @@ _TRANSLATIONS = {
     "Desktop Shortcut": "Acceso directo del escritorio",
     "Cartography Setup": "Instalación de Cartography",
     "Choose an installation folder": "Seleccionar carpeta de instalación",
+    "Northstar mods folder (R2Northstar\\mods)": (
+        "Carpeta de mods de Northstar (R2Northstar\\mods)"
+    ),
+    "Choose the Northstar mods folder": (
+        "Seleccionar la carpeta de mods de Northstar"
+    ),
+    "Northstar folder required": "Se necesita la carpeta de Northstar",
+    "Choose an existing Northstar R2Northstar\\mods folder.": (
+        "Selecciona una carpeta R2Northstar\\mods de Northstar existente."
+    ),
+    "Northstar folder was not saved": (
+        "No se guardó la carpeta de Northstar"
+    ),
+    "Could not save the Northstar mods folder: ": (
+        "No se pudo guardar la carpeta de mods de Northstar: "
+    ),
     "Preparing installation...": "Preparando la instalación...",
     "Cartography was installed successfully.": (
         "Cartography se instaló correctamente."

@@ -20,9 +20,12 @@ PATCH_NOTES_INTRO = (
 )
 PATCH_NOTE_SECTIONS = (
     (
-        "Inicio",
-        "Se corrigió un problema que impedía abrir la ventana principal "
-        "al terminar la carga inicial.",
+        "Instalación",
+        "Arreglos menores para simplificar el proceso de instalación.",
+    ),
+    (
+        "Actualización",
+        "Ahora la app carga con mayor facilidad tras nuevos updates.",
     ),
 )
 LAST_SEEN_VERSION_SETTING = "last_seen_patch_notes_version"

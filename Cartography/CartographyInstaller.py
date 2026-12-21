@@ -38,6 +38,10 @@ from ui_localization import (
     install_qt_spanish_translations,
 )
 from desktop_shortcut import DesktopShortcutError, set_desktop_shortcut
+from northstar_paths import (
+    find_northstar_mods_dir,
+    is_northstar_mods_dir,
+)
 
 
 REPOSITORY = "xfrannm-art/Cartography-Distribution"
@@ -73,6 +77,56 @@ class InstallationError(RuntimeError):
 
 class InstallationCancelled(InstallationError):
     pass
+
+
+def _configured_northstar_mods_dir():
+    settings_path = (
+        Path(os.environ.get("LOCALAPPDATA", Path.home()))
+        / "Cartography"
+        / "settings.json"
+    )
+    try:
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        settings = {}
+    configured = settings.get("mods_dir") if isinstance(settings, dict) else None
+    if isinstance(configured, str) and is_northstar_mods_dir(configured):
+        return configured
+    discovered = find_northstar_mods_dir()
+    return str(discovered) if discovered else ""
+
+
+def _save_northstar_mods_dir(mods_dir):
+    if not is_northstar_mods_dir(mods_dir):
+        raise InstallationError(
+            "Choose an existing Northstar R2Northstar\\mods folder."
+        )
+    settings_path = (
+        Path(os.environ.get("LOCALAPPDATA", Path.home()))
+        / "Cartography"
+        / "settings.json"
+    )
+    try:
+        if settings_path.is_file():
+            settings = json.loads(settings_path.read_text(encoding="utf-8"))
+            if not isinstance(settings, dict):
+                raise InstallationError(
+                    "The application settings file must contain an object."
+                )
+        else:
+            settings = {}
+        settings["mods_dir"] = str(Path(mods_dir).resolve())
+        settings_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = settings_path.with_suffix(".tmp")
+        temporary_path.write_text(
+            json.dumps(settings, indent=2),
+            encoding="utf-8",
+        )
+        temporary_path.replace(settings_path)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise InstallationError(
+            f"Could not save the Northstar mods folder: {error}"
+        ) from error
 
 
 def _check_cancelled(cancelled):
@@ -381,9 +435,10 @@ class InstallerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Cartography Setup")
-        self.setFixedSize(560, 285)
+        self.setFixedSize(560, 360)
         self.executable_path = None
         self.worker = None
+        self.northstar_mods_dir = ""
 
         default_path = (
             Path(os.environ.get("LOCALAPPDATA", Path.home()))
@@ -398,6 +453,16 @@ class InstallerWindow(QMainWindow):
         path_row = QHBoxLayout()
         path_row.addWidget(self.path_input)
         path_row.addWidget(browse_button)
+
+        self.northstar_path_input = QLineEdit(
+            _configured_northstar_mods_dir()
+        )
+        self.northstar_path_input.setObjectName("northstarModsPath")
+        northstar_browse_button = QPushButton("Browse...")
+        northstar_browse_button.clicked.connect(self._browse_northstar)
+        northstar_row = QHBoxLayout()
+        northstar_row.addWidget(self.northstar_path_input)
+        northstar_row.addWidget(northstar_browse_button)
 
         self.status_label = QLabel(
             "Download and install the latest Cartography release."
@@ -427,6 +492,10 @@ class InstallerWindow(QMainWindow):
         layout = QVBoxLayout()
         layout.addWidget(QLabel("Installation folder"))
         layout.addLayout(path_row)
+        layout.addWidget(QLabel(
+            "Northstar mods folder (R2Northstar\\mods)"
+        ))
+        layout.addLayout(northstar_row)
         layout.addWidget(self.status_label)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.desktop_shortcut_checkbox)
@@ -445,6 +514,16 @@ class InstallerWindow(QMainWindow):
         if selected:
             self.path_input.setText(selected)
 
+    def _browse_northstar(self):
+        selected = QFileDialog.getExistingDirectory(
+            self,
+            "Choose the Northstar mods folder",
+            self.northstar_path_input.text().strip()
+            or str(Path.home()),
+        )
+        if selected:
+            self.northstar_path_input.setText(selected)
+
     def _start_install(self):
         destination = self.path_input.text().strip()
         if not destination:
@@ -453,6 +532,17 @@ class InstallerWindow(QMainWindow):
                 "Choose where Cartography should be installed.",
             )
             return
+        northstar_mods_dir = self.northstar_path_input.text().strip()
+        if northstar_mods_dir and not is_northstar_mods_dir(
+            northstar_mods_dir
+        ):
+            QMessageBox.warning(
+                self,
+                "Northstar folder required",
+                "Choose an existing Northstar R2Northstar\\mods folder.",
+            )
+            return
+        self.northstar_mods_dir = northstar_mods_dir
         self.install_button.setEnabled(False)
         self.launch_button.setEnabled(False)
         self.progress_bar.setValue(0)
@@ -473,6 +563,15 @@ class InstallerWindow(QMainWindow):
         self.status_label.setText(
             "Cartography was installed successfully."
         )
+        if self.northstar_mods_dir:
+            try:
+                _save_northstar_mods_dir(self.northstar_mods_dir)
+            except InstallationError as error:
+                QMessageBox.warning(
+                    self,
+                    "Northstar folder was not saved",
+                    str(error),
+                )
         if self.desktop_shortcut_checkbox.isChecked():
             try:
                 set_desktop_shortcut(executable, create_if_missing=True)

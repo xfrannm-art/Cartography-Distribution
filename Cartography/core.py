@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from cartography_utils import CARTOGRAPHY_UTILS_DIRECTORY
 from environment_presets import normalize_environment_presets
+from northstar_paths import find_northstar_mods_dir
 
 
 IS_FROZEN = getattr(sys, "frozen", False)
@@ -578,7 +579,6 @@ def legacy_map_display_name(folder, map_name):
 
 
 def default_mods_dir():
-    candidates = []
     try:
         old_settings = json.loads(
             (PROJECT_DIR / "Minecraft-to-Northstar" / "settings.json")
@@ -589,11 +589,15 @@ def default_mods_dir():
             if isinstance(old_settings, dict) else None
         )
         if isinstance(titanfall_path, str) and titanfall_path.strip():
-            candidates.append(Path(titanfall_path) / "R2Northstar" / "mods")
+            legacy_candidate = (
+                Path(titanfall_path) / "R2Northstar" / "mods"
+            )
+            if validate_mods_dir(legacy_candidate):
+                return legacy_candidate
     except (OSError, ValueError, TypeError):
         pass
 
-    return next((path for path in candidates if validate_mods_dir(path)), None)
+    return find_northstar_mods_dir()
 
 
 def discover_maps(mods_dir):
