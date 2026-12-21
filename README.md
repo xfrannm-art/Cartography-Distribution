@@ -18,9 +18,13 @@ executables, and non-redistributable game data are not included.
 ## Novedades de la versión más reciente
 
 <!-- CARTOGRAPHY_RELEASE_NOTES_START -->
-### Cartography v0.3.3
+### Cartography v0.3.4
 
-### Inicio
+### Instalación
 
-Se corrigió un problema que impedía abrir la ventana principal al terminar la carga inicial.
+Arreglos menores para simplificar el proceso de instalación.
+
+### Actualización
+
+Ahora la app carga con mayor facilidad tras nuevos updates.
 <!-- CARTOGRAPHY_RELEASE_NOTES_END -->
